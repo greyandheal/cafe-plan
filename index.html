@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>咖啡馆开店计划 · 第三空间</title>
+<style>
+  :root{
+    --cream:#F7F1E4;
+    --cream-deep:#EFE3CC;
+    --paper:#FFFCF6;
+    --coffee-dark:#3F2A1D;
+    --coffee:#6F4E37;
+    --coffee-mid:#8B5E3C;
+    --coffee-light:#A9835B;
+    --accent:#C1743F;
+    --accent-soft:#F0DEC7;
+    --border:#DECDA9;
+    --good:#5B7A5B;
+    --bad:#B3413A;
+    --shadow: 0 4px 18px rgba(63,42,29,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--cream);
+    background-image:
+      radial-gradient(circle at 10% 0%, rgba(193,116,63,0.06), transparent 40%),
+      radial-gradient(circle at 90% 10%, rgba(111,78,55,0.06), transparent 40%);
+    color:var(--coffee-dark);
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{
+    font-family:"Songti SC","STSong","SimSun",serif;
+    margin:0 0 6px;
+    color:var(--coffee-dark);
+  }
+  a{color:var(--accent);}
+
+  /* ---------- Site nav (switch between projects) ---------- */
+  nav.site-nav{
+    background:var(--coffee-dark);
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .nav-inner{
+    max-width:900px;margin:0 auto;padding:0 16px;
+    display:flex;gap:2px;overflow-x:auto;
+  }
+  .nav-tab{
+    display:inline-block;white-space:nowrap;
+    padding:13px 18px;
+    color:var(--accent-soft);
+    text-decoration:none;
+    font-size:0.9rem;
+    font-weight:600;
+    border-bottom:3px solid transparent;
+    transition:background .2s, color .2s;
+  }
+  .nav-tab:hover{color:var(--cream);background:rgba(255,255,255,0.06);}
+  .nav-tab.active{color:var(--cream);border-bottom-color:var(--accent);background:rgba(255,255,255,0.08);}
+
+  /* ---------- Header ---------- */
+  header.top{
+    background:linear-gradient(135deg,var(--coffee) 0%, var(--coffee-dark) 100%);
+    color:var(--cream);
+    padding:28px 16px 20px;
+    box-shadow:var(--shadow);
+  }
+  .top-inner{max-width:900px;margin:0 auto;}
+  header.top h1{color:var(--cream);font-size:1.7rem;letter-spacing:1px;}
+  header.top .subtitle{margin:2px 0 16px;color:var(--accent-soft);font-size:0.95rem;}
+  .meta-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;}
+  .save-indicator{font-size:0.78rem;color:#E7D6BC;opacity:0.9;}
+  .top-actions{display:flex;flex-wrap:wrap;gap:8px;}
+  .btn-ghost{
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.35);
+    color:var(--cream);
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:0.8rem;
+    cursor:pointer;
+    transition:background .2s;
+  }
+  .btn-ghost:hover{background:rgba(255,255,255,0.2);}
+  .file-label{display:inline-block;}
+
+  /* ---------- Budget strip ---------- */
+  .budget-strip{
+    max-width:900px;margin:-18px auto 0;
+    display:flex;gap:10px;flex-wrap:wrap;
+    padding:0 16px;
+    position:relative;
+    z-index:2;
+  }
+  .budget-box{
+    flex:1;min-width:130px;
+    background:var(--paper);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:12px 16px;
+    box-shadow:var(--shadow);
+    text-align:center;
+  }
+  .budget-label{display:block;font-size:0.75rem;color:var(--coffee-light);margin-bottom:4px;}
+  .budget-value{display:block;font-size:1.15rem;font-weight:700;color:var(--coffee-dark);}
+  .budget-box.over-budget .budget-value{color:var(--bad);}
+  .budget-value.editable{
+    cursor:text;
+    display:inline-block;
+    min-width:2ch;
+    border-bottom:1px dashed var(--coffee-light);
+    border-radius:4px;
+    outline:none;
+    padding:0 2px;
+  }
+  .budget-value.editable:hover{border-bottom-color:var(--accent);}
+  .budget-value.editable:focus{border-bottom:1px solid var(--accent);background:var(--accent-soft);}
+
+  /* ---------- Container / Accordion ---------- */
+  .container{max-width:900px;margin:24px auto;padding:0 16px 40px;}
+  .acc-item{
+    background:var(--paper);
+    border:1px solid var(--border);
+    border-radius:16px;
+    margin-bottom:14px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .acc-header{
+    width:100%;
+    display:flex;align-items:center;gap:12px;
+    background:transparent;
+    border:none;
+    padding:16px 18px;
+    cursor:pointer;
+    text-align:left;
+    font-size:1rem;
+  }
+  .acc-num{
+    font-family:"Songti SC","STSong",serif;
+    color:var(--accent);
+    font-weight:700;
+    font-size:0.9rem;
+    background:var(--accent-soft);
+    border-radius:50%;
+    width:30px;height:30px;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .acc-title{flex:1;font-size:1.08rem;font-weight:700;color:var(--coffee-dark);}
+  .acc-arrow{color:var(--coffee-light);transition:transform .3s ease;}
+  .acc-item.open .acc-arrow{transform:rotate(180deg);}
+  .acc-item.open .acc-header{border-bottom:1px solid var(--border);}
+  .acc-content{
+    display:grid;
+    grid-template-rows:0fr;
+    transition:grid-template-rows .32s ease;
+  }
+  .acc-item.open .acc-content{grid-template-rows:1fr;}
+  .acc-body{overflow:hidden;min-height:0;padding:0 18px 18px;}
+
+  /* ---------- Guide / hint cards ---------- */
+  .guide-card{
+    background:var(--cream-deep);
+    border-left:4px solid var(--accent);
+    border-radius:10px;
+    padding:14px 16px;
+    margin:14px 0;
+  }
+  .guide-card h3{font-size:0.95rem;color:var(--coffee);margin-bottom:8px;}
+  .guide-list{margin:0;padding-left:1.1em;font-size:0.9rem;color:var(--coffee-dark);}
+  .guide-list li{margin-bottom:6px;}
+  .hint-box{
+    font-size:0.85rem;
+    color:var(--coffee-mid);
+    background:repeating-linear-gradient(135deg, rgba(193,116,63,0.05), rgba(193,116,63,0.05) 6px, transparent 6px, transparent 12px);
+    border:1px dashed var(--coffee-light);
+    border-radius:10px;
+    padding:10px 14px;
+    margin:10px 0;
+  }
+
+  /* ---------- Notes ---------- */
+  .notes-block{margin-top:16px;}
+  .notes-block > label, .notes-block > h3{font-size:0.9rem;color:var(--coffee);display:block;margin-bottom:6px;font-weight:700;}
+  .notes-area{
+    width:100%;
+    min-height:110px;
+    resize:vertical;
+    border:1px solid var(--border);
+    border-radius:10px;
+    background:
+      repeating-linear-gradient(var(--paper) 0 27px, var(--border) 27px 28px);
+    background-color:var(--paper);
+    padding:10px 12px;
+    font-size:0.92rem;
+    font-family:inherit;
+    color:var(--coffee-dark);
+    line-height:28px;
+  }
+  .notes-area:focus{outline:none;border-color:var(--accent);}
+
+  /* ---------- Tables ---------- */
+  .table-wrap{margin:14px 0;}
+  .table-wrap h3{font-size:0.95rem;color:var(--coffee);margin-bottom:8px;}
+  .table-scroll{overflow-x:auto;border:1px solid var(--border);border-radius:10px;}
+  table{border-collapse:collapse;width:100%;min-width:560px;background:var(--paper);}
+  thead th{
+    background:var(--coffee);
+    color:var(--cream);
+    font-size:0.78rem;
+    font-weight:600;
+    padding:8px 10px;
+    text-align:left;
+    white-space:nowrap;
+  }
+  tbody td{
+    padding:6px 8px;
+    border-bottom:1px solid var(--border);
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  tbody input{
+    width:100%;
+    border:none;
+    background:transparent;
+    padding:6px 4px;
+    font-size:0.86rem;
+    color:var(--coffee-dark);
+    font-family:inherit;
+    border-radius:6px;
+  }
+  tbody input:focus{outline:1px solid var(--accent);background:var(--accent-soft);}
+  .btn-del-row{
+    background:none;border:none;color:var(--coffee-light);
+    cursor:pointer;font-size:0.9rem;border-radius:50%;
+    width:26px;height:26px;
+  }
+  .btn-del-row:hover{color:var(--bad);background:rgba(179,65,58,0.1);}
+  .btn-add{
+    margin-top:10px;
+    background:var(--paper);
+    border:1.5px dashed var(--coffee-light);
+    color:var(--coffee);
+    padding:7px 14px;
+    border-radius:20px;
+    font-size:0.85rem;
+    cursor:pointer;
+  }
+  .btn-add:hover{background:var(--accent-soft);}
+  .budget-summary{
+    margin-top:10px;font-size:0.88rem;color:var(--coffee);
+    background:var(--cream-deep);padding:8px 12px;border-radius:8px;
+  }
+  #budgetDiff.over-budget{color:var(--bad);font-weight:700;}
+
+  /* ---------- Todo lists ---------- */
+  .todo-list{list-style:none;margin:10px 0;padding:0;}
+  .todo-item{
+    display:flex;align-items:center;gap:8px;
+    padding:8px 4px;border-bottom:1px solid var(--border);
+  }
+  .todo-item:last-child{border-bottom:none;}
+  .todo-check{display:flex;align-items:center;gap:8px;flex:1;cursor:pointer;font-size:0.92rem;}
+  .todo-check input{width:17px;height:17px;accent-color:var(--accent);}
+  .todo-item.done .todo-text{text-decoration:line-through;color:var(--coffee-light);}
+  .btn-del-inline{
+    background:none;border:none;color:var(--coffee-light);
+    cursor:pointer;font-size:0.85rem;padding:2px 6px;border-radius:6px;
+  }
+  .btn-del-inline:hover{color:var(--bad);background:rgba(179,65,58,0.1);}
+  .add-item-row{display:flex;gap:8px;margin-top:6px;}
+  .add-item-row input[type="text"],
+  .add-item-row input[type="date"]{
+    flex:1;border:1px solid var(--border);border-radius:8px;
+    padding:8px 10px;font-size:0.88rem;font-family:inherit;background:var(--paper);
+  }
+
+  /* ---------- Diary lists ---------- */
+  .diary-form{
+    display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;
+    background:var(--cream-deep);padding:10px;border-radius:10px;
+  }
+  .diary-form input[type="date"]{
+    border:1px solid var(--border);border-radius:8px;padding:8px;font-family:inherit;background:var(--paper);
+  }
+  .diary-form textarea{
+    flex:1;min-width:180px;border:1px solid var(--border);border-radius:8px;
+    padding:8px;font-family:inherit;font-size:0.88rem;min-height:44px;resize:vertical;background:var(--paper);
+  }
+  .diary-entry{
+    background:var(--paper);border:1px solid var(--border);border-radius:10px;
+    padding:10px 12px;margin-bottom:8px;
+  }
+  .diary-head{display:flex;justify-content:space-between;align-items:center;}
+  .diary-date{font-size:0.78rem;color:var(--accent);font-weight:700;}
+  .diary-text{font-size:0.9rem;margin-top:4px;white-space:pre-wrap;}
+  .empty-hint{color:var(--coffee-light);font-size:0.85rem;font-style:italic;}
+
+  /* ---------- Competitor log ---------- */
+  .cp-form{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:10px;
+    background:var(--cream-deep);padding:14px;border-radius:12px;margin:10px 0;
+  }
+  .cp-form .full{grid-column:1 / -1;}
+  .cp-form label{display:block;font-size:0.78rem;color:var(--coffee);margin-bottom:3px;font-weight:600;}
+  .cp-form input,.cp-form textarea{
+    width:100%;border:1px solid var(--border);border-radius:8px;
+    padding:7px 9px;font-size:0.86rem;font-family:inherit;background:var(--paper);
+  }
+  .cp-form textarea{min-height:50px;resize:vertical;}
+  .cp-form-actions{grid-column:1/-1;display:flex;gap:10px;}
+  .btn-primary{
+    background:var(--coffee);color:var(--cream);border:none;
+    padding:9px 18px;border-radius:20px;font-size:0.88rem;cursor:pointer;
+  }
+  .btn-primary:hover{background:var(--coffee-dark);}
+  .btn-secondary{
+    background:transparent;color:var(--coffee);border:1px solid var(--coffee-light);
+    padding:9px 18px;border-radius:20px;font-size:0.88rem;cursor:pointer;display:none;
+  }
+  .cp-card{
+    background:var(--paper);border:1px solid var(--border);border-radius:12px;
+    padding:12px 14px;margin-bottom:10px;
+  }
+  .cp-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;}
+  .cp-name{font-weight:700;color:var(--coffee-dark);margin-right:8px;}
+  .cp-date{font-size:0.78rem;color:var(--accent);}
+  .cp-actions{display:flex;gap:6px;}
+  .cp-actions button{
+    background:none;border:1px solid var(--border);border-radius:14px;
+    padding:3px 10px;font-size:0.76rem;color:var(--coffee);cursor:pointer;
+  }
+  .cp-actions .btn-del-inline{border-color:var(--border);}
+  .cp-actions button:hover{background:var(--accent-soft);}
+  .cp-location{font-size:0.85rem;color:var(--coffee-mid);margin:6px 0;}
+  .cp-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+    gap:6px;margin:8px 0;font-size:0.82rem;
+  }
+  .cp-grid > div{background:var(--cream-deep);border-radius:8px;padding:6px 8px;}
+  .cp-label{display:block;font-size:0.7rem;color:var(--coffee-light);margin-bottom:2px;}
+  .cp-block{margin-top:8px;font-size:0.86rem;}
+  .cp-block p{margin:2px 0 0;}
+  .cp-block.good .cp-label{color:var(--good);}
+  .cp-block.improve .cp-label{color:var(--bad);}
+
+  /* ---------- Footer ---------- */
+  .site-footer{
+    max-width:900px;margin:0 auto;padding:0 16px 40px;
+    color:var(--coffee-light);font-size:0.78rem;text-align:center;
+  }
+
+  @media (max-width:640px){
+    header.top h1{font-size:1.4rem;}
+    .budget-strip{flex-direction:row;}
+    .budget-box{min-width:100px;padding:10px;}
+    .budget-value{font-size:1rem;}
+    .acc-title{font-size:1rem;}
+    .cp-form{grid-template-columns:1fr;}
+    table{min-width:520px;}
+  }
+
+  @media print{
+    nav.site-nav, header.top .top-actions, .btn-add, .add-item-row, .diary-form, .cp-form, .save-indicator{display:none !important;}
+    .acc-content{grid-template-rows:1fr !important;}
+    .acc-item{box-shadow:none;border:1px solid #ccc;}
+    body{background:#fff;}
+  }
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-tab active">☕ 咖啡馆商业计划</a>
+    <a href="web-service.html" class="nav-tab">🖥 网页定制服务</a>
+  </div>
+</nav>
+
+<header class="top">
+  <div class="top-inner">
+    <h1>☕ 咖啡馆开店计划</h1>
+    <p class="subtitle">「第三空间」精品咖啡 · 武汉大学城 · 预算 16 万元 · 体制内工作 4-5 年后启动</p>
+    <div class="meta-row">
+      <span id="saveIndicator" class="save-indicator">尚未保存</span>
+      <div class="top-actions">
+        <button id="expandAllBtn" class="btn-ghost">展开全部</button>
+        <button id="collapseAllBtn" class="btn-ghost">收起全部</button>
+        <button id="exportBtn" class="btn-ghost">导出备份</button>
+        <label class="btn-ghost file-label">导入备份<input type="file" id="importInput" accept="application/json" hidden></label>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="budget-strip">
+  <div class="budget-box">
+    <span class="budget-label">总预算</span>
+    <span class="budget-value editable" id="budgetTotal" data-field="total" contenteditable="true" inputmode="numeric">¥160,000</span>
+  </div>
+  <div class="budget-box">
+    <span class="budget-label">已规划</span>
+    <span class="budget-value editable" id="budgetPlanned" data-field="planned" contenteditable="true" inputmode="numeric">¥0</span>
+  </div>
+  <div class="budget-box" id="budgetRemainBox">
+    <span class="budget-label">剩余</span>
+    <span class="budget-value editable" id="budgetRemain" data-field="remain" contenteditable="true" inputmode="numeric">¥160,000</span>
+  </div>
+</div>
+
+<main class="container">
+
+  <!-- 1 核心定位 -->
+  <section class="acc-item" data-id="section1">
+    <button class="acc-header"><span class="acc-num">01</span><span class="acc-title">核心定位</span><span class="acc-arrow">▾</span></button>
+    <div class="acc-content"><div class="acc-body">
+      <div class="guide-card">
+        <h3>定位说明</h3>
+        <ul class="guide-list">
+          <li><strong>「第三空间」概念</strong>:区别于「家」与「办公室/教室」的第三生活场景,强调长时间停留、安静学习、轻社交的复合体验,而非快取快走的功能性咖啡。</li>
+          <li><strong>定价策略</strong>:精品咖啡客单价约 <strong>30 元/杯</strong>,对标学生可承受的「轻奢日常消费」区间。</li>
+          <li><strong>目标客群</strong>:武汉 <strong>985/211 高校</strong>本科生、研究生 —— 尤其是考研/保研自习人群、科研写论文人群、小组讨论人群。</li>
+        </ul>
+      </div>
+      <div class="notes-block">
+        <label for="notes-section1">📝 我的补充记录</label>
+        <textarea id="notes-section1" class="notes-area" placeholder="在这里持续补充定位思考、客群细分、差异化卖点、slogan 构思……"></textarea>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 2 选址分析 -->
+  <section class="acc-item" data-id="section2">
+    <button class="acc-header"><span class="acc-num">02</span><span class="acc-title">选址分析</span><span class="acc-arrow">▾</span></button>
+    <div class="acc-content"><div class="acc-body">
+      <div class="guide-card">
+        <h3>分析框架提示</h3>
+        <ul class="guide-list">
+          <li>武汉主要大学城/高校聚集区参考:关山口—光谷片区(武大/华科/地大/华农等)、南湖片区、黄家湖大学城、藏龙岛大学城等,可在下表逐一记录蹲点数据。</li>
+          <li>核心比较维度:租金、人流量、竞品分布密度、周边住宅/办公配比、交通与外卖运力。</li>
+        </ul>
+      </div>
+      <div class="table-wrap">
+        <h3>大学城区域对比表</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>区域/覆盖高校</th><th>预估租金(元/月)</th><th>人流评估</th><th>竞品分布</th><th>备注</th><th></th></tr></thead>
+            <tbody id="regionTableBody"></tbody>
+          </table>
+        </div>
+        <button class="btn-add" id="addRegionRow">+ 添加区域</button>
+      </div>
+      <div class="notes-block">
+        <h3>寒暑假淡季应对策略</h3>
+        <div class="hint-box">思路提示:线上预售咖啡券/储值卡、考研寒假集训自习套餐、面向周边居民/教师的错峰客群开发、异业合作(书店/自习室)、暑期返校/夏令营合作等。</div>
+        <textarea id="notes-offSeason" class="notes-area" placeholder="记录你的寒暑假应对策略……"></textarea>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 3 空间设计要点 -->
+  <section class="acc-item" data-id="section3">
+    <button class="acc-header"><span class="acc-num">03</span><span class="acc-title">空间设计要点</span><span class="acc-arrow">▾</span></button>
+    <div class="acc-content"><div class="acc-body">
+      <div class="guide-card">
+        <h3>设计要点清单</h3>
+        <div class="hint-box">勾选表示方案已确定,可在下方补充记录具体细节;也可以添加自定义要点。</div>
+      </div>
+      <ul class="todo-list" id="checklist-section3"></ul>
+      <div class="add-item-row">
+        <input type="text" id="checklist-section3-input" placeholder="添加自定义设计要点…">
+        <button id="checklist-section3-add" class="btn-add">添加</button>
+      </div>
+      <div class="notes-block">
+        <label for="notes-section3">📝 我的补充记录</label>
+        <textarea id="notes-section3" class="notes-area" placeholder="记录座位布局草图想法、空调点位、绿植清单、通宵自习动线设计……"></textarea>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 4 设备和预算 -->
+  <section class="acc-item" data-id="section4">
+    <button class="acc-header"><span class="acc-num">04</span><span class="acc-title">设备和预算</span><span class="acc-arrow">▾</span></button>
+    <div class="acc-content"><div class="acc-body">
+      <div class="guide-card">
+        <h3>预算提示</h3>
+        <ul class="guide-list">
+          <li>设备阶段先购置咖啡机、磨豆机等基础设备,烘焙机暂缓,待运营稳定后再考虑自烘。</li>
+          <li>预算大类参考:设备采购、装修工程、租金押金(通常押一付三)、开业流动资金(建议预留 3-6 个月运营成本)。</li>
+        </ul>
+      </div>
+      <div class="table-wrap">
+        <h3>预算明细表</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>类别</th><th>项目</th><th>预算金额(元)</th><th>备注</th><th></th></tr></thead>
+            <tbody id="budgetTableBody"></tbody>
+          </table>
+        </div>
+        <button class="btn-add" id="addBudgetRow">+ 添加预算项</button>
+        <div class="budget-summary">总预算 <span id="budgetTotalLabel">¥160,000</span> · 已填列 <span id="budgetSum">¥0</span> · <span id="budgetDiff">剩余 ¥160,000</span></div>
+      </div>
+      <div class="notes-block">
+        <label for="notes-section4">📝 我的补充记录</label>
+        <textarea id="notes-section4" class="notes-area" placeholder="设备型号比价、装修施工队报价、押金谈判记录……"></textarea>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 5 时间规划 -->
+  <section class="acc-item" data-id="section5">
+    <button class="acc-header"><span class="acc-num">05</span><span class="acc-title">时间规划</span><span class="acc-arrow">▾</span></button>
+    <div class="acc-content"><div class="acc-body">
+      <h3>阶段一 · 体制内阶段(攒钱 + 学咖啡烘焙 + 蹲点调研)</h3>
+      <ul class="todo-list" id="phase1-list"></ul>
+      <div class="add-item-row"><input type="text" id="phase1-input" placeholder="添加任务…"><button id="phase1-add" class="btn-add">添加</button></div>
+
+      <h3 style="margin-top:20px;">阶段二 · 开店准备阶段</h3>
+      <ul class="todo-list" id="phase2-list"></ul>
+      <div class="add-item-row"><input type="text" id="phase2-input" placeholder="添加任务…"><button id="phase2-add" class="btn-add">添加</button></div>
+
+      <h3 style="margin-top:20px;">阶段三 · 开业后运营</h3>
+      <ul class="todo-list" id="phase3-list"></ul>
+      <div class="add-item-row"><input type="text" id="phase3-input" placeholder="添加任务…"><button id="phase3-add" class="btn-add">添加</button></div>
+    </div></div>
+  </section>
+
+  <!-- 6 学习笔记 -->
+  <section class="acc-item" data-id="section6">
+    <button class="acc-header"><span class="acc-num">06</span><span class="acc-title">学习笔记</span><span class="acc-arrow">▾</span></button>
+    <div class="acc-content"><div class="acc-body">
+      <h3>☕ 咖啡制作学习记录</h3>
+      <div class="diary-form">
+        <input type="date" id="studyCoffee-date">
+        <textarea id="studyCoffee-text" placeholder="记录今天学的手法、参数、失败与心得……"></textarea>
+        <button class="btn-add" id="studyCoffee-add">添加</button>
+      </div>
+      <div id="studyCoffee-list"></div>
+
+      <h3 style="margin-top:20px;">📍 选址蹲点观察记录</h3>
+      <div class="diary-form">
+        <input type="date" id="studyScouting-date">
+        <textarea id="studyScouting-text" placeholder="记录蹲点时间、地点、人流观察……"></textarea>
+        <button class="btn-add" id="studyScouting-add">添加</button>
+      </div>
+      <div id="studyScouting-list"></div>
+
+      <h3 style="margin-top:20px;">📚 别人的经验和踩坑总结</h3>
+      <div class="diary-form">
+        <input type="date" id="studyLessons-date">
+        <textarea id="studyLessons-text" placeholder="记录看到的开店经验、避坑指南、访谈内容……"></textarea>
+        <button class="btn-add" id="studyLessons-add">添加</button>
+      </div>
+      <div id="studyLessons-list"></div>
+    </div></div>
+  </section>
+
+  <!-- 7 竞品观察日志 -->
+  <section class="acc-item" data-id="section7">
+    <button class="acc-header"><span class="acc-num">07</span><span class="acc-title">竞品观察日志</span><span class="acc-arrow">▾</span></button>
+    <div class="acc-content"><div class="acc-body">
+      <div class="cp-form">
+        <div><label>日期</label><input type="date" id="cpDate"></div>
+        <div><label>店名</label><input type="text" id="cpName" placeholder="如:XX咖啡"></div>
+        <div class="full"><label>位置</label><input type="text" id="cpLocation" placeholder="具体地址/商圈"></div>
+        <div><label>人流(工作日)</label><input type="text" id="cpTrafficWeekday" placeholder="如:较少,多为外带"></div>
+        <div><label>人流(周末)</label><input type="text" id="cpTrafficWeekend" placeholder="如:满座,需拼桌"></div>
+        <div><label>人流(寒暑假)</label><input type="text" id="cpTrafficVacation" placeholder="如:明显下滑"></div>
+        <div><label>价格带</label><input type="text" id="cpPrice" placeholder="如:20-38元"></div>
+        <div class="full"><label>空间设计(插座/座位/灯光/音乐)</label><textarea id="cpSpace" placeholder="插座数量与位置、座位类型、灯光氛围、背景音乐风格……"></textarea></div>
+        <div class="full"><label>客群画像(学生多还是上班族多)</label><textarea id="cpProfile" placeholder="年龄段、身份构成、停留时长……"></textarea></div>
+        <div class="full"><label>👍 我觉得好的地方</label><textarea id="cpGood"></textarea></div>
+        <div class="full"><label>🔧 我觉得可以改进的地方</label><textarea id="cpImprove"></textarea></div>
+        <div class="full"><label>💡 这家店为什么人多/人少的分析</label><textarea id="cpAnalysis"></textarea></div>
+        <div class="cp-form-actions">
+          <button class="btn-primary" id="cpSubmitBtn">保存记录</button>
+          <button class="btn-secondary" id="cpCancelBtn">取消编辑</button>
+        </div>
+      </div>
+      <div id="competitorLogList"></div>
+    </div></div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>本页面数据仅保存在当前浏览器本地(localStorage)。建议定期点击顶部「导出备份」保存 JSON 文件,防止清除浏览器缓存导致记录丢失;更换设备/浏览器时可用「导入备份」恢复。</p>
+</footer>
+
+<script>
+(function(){
+  const STORAGE_KEY = 'cafePlanState_v1';
+
+  function defaultState(){
+    return {
+      budgetTop: { total: 160000, planned: 0 },
+      notes: { section1:'', offSeason:'', section3:'', section4:'' },
+      regionTable: [ {region:'', rent:'', traffic:'', competitors:'', note:''} ],
+      budgetTable: [
+        {category:'设备', item:'咖啡机', amount:'', note:''},
+        {category:'设备', item:'磨豆机', amount:'', note:''},
+        {category:'装修', item:'装修工程', amount:'', note:''},
+        {category:'租金', item:'租金押金(押一付三)', amount:'', note:''},
+        {category:'流动资金', item:'开业流动资金', amount:'', note:''},
+      ],
+      checklist3: [
+        {text:'插座:每个座位必须配备独立插座或接线板', done:false},
+        {text:'座位布局:高低座结合,兼顾单人自习与多人社交', done:false},
+        {text:'空调出风口:避开正对座位方向,防止直吹', done:false},
+        {text:'绿植:选用低致敏品种(如绿萝、龟背竹等,需核实致敏性)', done:false},
+        {text:'通宵自习模式:分区/预约机制与安全动线设计', done:false},
+      ],
+      phase1: [
+        {text:'制定攒钱目标与储蓄计划', done:false},
+        {text:'学习咖啡制作/考取咖啡师认证', done:false},
+        {text:'学习咖啡烘焙基础知识', done:false},
+        {text:'武汉大学城蹲点调研(覆盖多个片区)', done:false},
+      ],
+      phase2: [
+        {text:'确定选址并签约', done:false},
+        {text:'装修施工', done:false},
+        {text:'设备采购与安装调试', done:false},
+        {text:'办理营业执照/食品经营许可证', done:false},
+        {text:'招聘与培训', done:false},
+      ],
+      phase3: [
+        {text:'试营业,优化菜单与动线', done:false},
+        {text:'搭建会员/储值体系', done:false},
+        {text:'建立学生社群运营节奏', done:false},
+        {text:'根据竞品观察持续迭代', done:false},
+      ],
+      studyCoffee: [],
+      studyScouting: [],
+      studyLessons: [],
+      competitorLog: [],
+      openSections: { section1:true, section2:false, section3:false, section4:false, section5:false, section6:false, section7:false },
+    };
+  }
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const def = defaultState();
+      if(!raw) return def;
+      const parsed = JSON.parse(raw);
+      const merged = Object.assign({}, def, parsed);
+      if(!parsed.budgetTop){
+        // migrate old installs: seed "已规划" from the existing budget line-items total
+        const sum = (merged.budgetTable||[]).reduce((s,r) => s + (Number(r.amount)||0), 0);
+        merged.budgetTop = { total: def.budgetTop.total, planned: sum };
+      }
+      return merged;
+    }catch(e){
+      console.error('读取本地存储失败', e);
+      return defaultState();
+    }
+  }
+
+  let state = loadState();
+
+  function saveState(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const el = document.getElementById('saveIndicator');
+    const now = new Date();
+    const p = n => String(n).padStart(2,'0');
+    el.textContent = `已自动保存 ${p(now.getHours())}:${p(now.getMinutes())}:${p(now.getSeconds())}`;
+  }
+
+  let saveTimer = null;
+  function debouncedSave(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveState, 500);
+  }
+
+  function escapeHtml(str){
+    return String(str == null ? '' : str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function formatMoney(n){
+    const num = Number(n) || 0;
+    return '¥' + num.toLocaleString('zh-CN');
+  }
+
+  function parseMoneyInput(str){
+    const cleaned = String(str).replace(/[^0-9.\-]/g, '');
+    const num = parseFloat(cleaned);
+    return isNaN(num) ? 0 : num;
+  }
+
+  function uid(){
+    return Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+  }
+
+  /* ---------------- Accordion ---------------- */
+  function initAccordion(){
+    document.querySelectorAll('.acc-header').forEach(header => {
+      const item = header.closest('.acc-item');
+      const id = item.dataset.id;
+      if(state.openSections[id]) item.classList.add('open');
+      header.addEventListener('click', () => {
+        item.classList.toggle('open');
+        state.openSections[id] = item.classList.contains('open');
+        saveState();
+      });
+    });
+    document.getElementById('expandAllBtn').addEventListener('click', () => {
+      document.querySelectorAll('.acc-item').forEach(item => {
+        item.classList.add('open');
+        state.openSections[item.dataset.id] = true;
+      });
+      saveState();
+    });
+    document.getElementById('collapseAllBtn').addEventListener('click', () => {
+      document.querySelectorAll('.acc-item').forEach(item => {
+        item.classList.remove('open');
+        state.openSections[item.dataset.id] = false;
+      });
+      saveState();
+    });
+  }
+
+  /* ---------------- Freeform notes ---------------- */
+  function initNotes(){
+    const map = { 'notes-section1':'section1', 'notes-offSeason':'offSeason', 'notes-section3':'section3', 'notes-section4':'section4' };
+    Object.entries(map).forEach(([elId, key]) => {
+      const ta = document.getElementById(elId);
+      ta.value = state.notes[key] || '';
+      ta.addEventListener('input', () => { state.notes[key] = ta.value; debouncedSave(); });
+    });
+  }
+
+  /* ---------------- Region table ---------------- */
+  function renderRegionTable(){
+    const tbody = document.getElementById('regionTableBody');
+    tbody.innerHTML = state.regionTable.map((row,i) => `
+      <tr data-index="${i}">
+        <td><input type="text" data-field="region" value="${escapeHtml(row.region)}" placeholder="如:关山口大学城"></td>
+        <td><input type="text" data-field="rent" value="${escapeHtml(row.rent)}" placeholder="元/月"></td>
+        <td><input type="text" data-field="traffic" value="${escapeHtml(row.traffic)}" placeholder="人流评估"></td>
+        <td><input type="text" data-field="competitors" value="${escapeHtml(row.competitors)}" placeholder="竞品分布"></td>
+        <td><input type="text" data-field="note" value="${escapeHtml(row.note)}" placeholder="备注"></td>
+        <td><button class="btn-del-row" title="删除">✕</button></td>
+      </tr>`).join('');
+  }
+  function initRegionTable(){
+    renderRegionTable();
+    document.getElementById('addRegionRow').addEventListener('click', () => {
+      state.regionTable.push({region:'',rent:'',traffic:'',competitors:'',note:''});
+      renderRegionTable(); saveState();
+    });
+    const tbody = document.getElementById('regionTableBody');
+    tbody.addEventListener('input', e => {
+      const input = e.target.closest('input'); if(!input) return;
+      const i = Number(input.closest('tr').dataset.index);
+      state.regionTable[i][input.dataset.field] = input.value;
+      debouncedSave();
+    });
+    tbody.addEventListener('click', e => {
+      const btn = e.target.closest('.btn-del-row'); if(!btn) return;
+      const i = Number(btn.closest('tr').dataset.index);
+      state.regionTable.splice(i,1);
+      renderRegionTable(); saveState();
+    });
+  }
+
+  /* ---------------- Budget top strip (editable) ---------------- */
+  function renderBudgetTop(){
+    const { total, planned } = state.budgetTop;
+    const remain = total - planned;
+    document.getElementById('budgetTotal').textContent = formatMoney(total);
+    document.getElementById('budgetPlanned').textContent = formatMoney(planned);
+    document.getElementById('budgetRemain').textContent = remain >= 0 ? formatMoney(remain) : ('-' + formatMoney(Math.abs(remain)));
+    document.getElementById('budgetRemainBox').classList.toggle('over-budget', remain < 0);
+    document.getElementById('budgetTotalLabel').textContent = formatMoney(total);
+  }
+
+  function initBudgetTop(){
+    renderBudgetTop();
+    ['budgetTotal','budgetPlanned','budgetRemain'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('focus', () => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      });
+      el.addEventListener('keydown', e => {
+        if(e.key === 'Enter'){ e.preventDefault(); el.blur(); }
+      });
+      el.addEventListener('blur', () => {
+        const val = parseMoneyInput(el.textContent);
+        const field = el.dataset.field;
+        if(field === 'total') state.budgetTop.total = val;
+        else if(field === 'planned') state.budgetTop.planned = val;
+        else if(field === 'remain') state.budgetTop.planned = state.budgetTop.total - val;
+        renderBudgetTop();
+        saveState();
+      });
+    });
+  }
+
+  /* ---------------- Budget table ---------------- */
+  function updateBudgetSummary(){
+    const total = state.budgetTop.total;
+    const sum = state.budgetTable.reduce((s,r) => s + (Number(r.amount)||0), 0);
+    const diff = total - sum;
+    document.getElementById('budgetSum').textContent = formatMoney(sum);
+    const diffEl = document.getElementById('budgetDiff');
+    diffEl.textContent = diff >= 0 ? `剩余 ${formatMoney(diff)}` : `超支 ${formatMoney(Math.abs(diff))}`;
+    diffEl.classList.toggle('over-budget', diff < 0);
+    document.getElementById('budgetTotalLabel').textContent = formatMoney(total);
+  }
+  function renderBudgetTable(){
+    const tbody = document.getElementById('budgetTableBody');
+    tbody.innerHTML = state.budgetTable.map((row,i) => `
+      <tr data-index="${i}">
+        <td><input type="text" data-field="category" value="${escapeHtml(row.category)}" placeholder="类别"></td>
+        <td><input type="text" data-field="item" value="${escapeHtml(row.item)}" placeholder="项目名称"></td>
+        <td><input type="number" data-field="amount" value="${escapeHtml(row.amount)}" placeholder="0" inputmode="numeric"></td>
+        <td><input type="text" data-field="note" value="${escapeHtml(row.note)}" placeholder="备注"></td>
+        <td><button class="btn-del-row" title="删除">✕</button></td>
+      </tr>`).join('');
+    updateBudgetSummary();
+  }
+  function initBudgetTable(){
+    renderBudgetTable();
+    document.getElementById('addBudgetRow').addEventListener('click', () => {
+      state.budgetTable.push({category:'',item:'',amount:'',note:''});
+      renderBudgetTable(); saveState();
+    });
+    const tbody = document.getElementById('budgetTableBody');
+    tbody.addEventListener('input', e => {
+      const input = e.target.closest('input'); if(!input) return;
+      const i = Number(input.closest('tr').dataset.index);
+      state.budgetTable[i][input.dataset.field] = input.value;
+      updateBudgetSummary();
+      debouncedSave();
+    });
+    tbody.addEventListener('click', e => {
+      const btn = e.target.closest('.btn-del-row'); if(!btn) return;
+      const i = Number(btn.closest('tr').dataset.index);
+      state.budgetTable.splice(i,1);
+      renderBudgetTable(); saveState();
+    });
+  }
+
+  /* ---------------- Todo lists (checklist / phases) ---------------- */
+  function renderTodoList(key, ulId){
+    const ul = document.getElementById(ulId);
+    ul.innerHTML = state[key].map((it,i) => `
+      <li class="todo-item ${it.done?'done':''}" data-index="${i}">
+        <label class="todo-check">
+          <input type="checkbox" ${it.done?'checked':''}>
+          <span class="todo-text">${escapeHtml(it.text)}</span>
+        </label>
+        <button class="btn-del-inline" title="删除">✕</button>
+      </li>`).join('');
+  }
+  function initTodoList(key, ulId, inputId, addBtnId){
+    renderTodoList(key, ulId);
+    const ul = document.getElementById(ulId);
+    ul.addEventListener('click', e => {
+      const li = e.target.closest('.todo-item'); if(!li) return;
+      const i = Number(li.dataset.index);
+      if(e.target.closest('.btn-del-inline')){
+        state[key].splice(i,1);
+        renderTodoList(key, ulId); saveState();
+        return;
+      }
+      if(e.target.matches('input[type="checkbox"]')){
+        state[key][i].done = e.target.checked;
+        li.classList.toggle('done', e.target.checked);
+        saveState();
+      }
+    });
+    const addBtn = document.getElementById(addBtnId);
+    const input = document.getElementById(inputId);
+    const add = () => {
+      const v = input.value.trim();
+      if(!v) return;
+      state[key].push({text:v, done:false});
+      input.value = '';
+      renderTodoList(key, ulId); saveState();
+    };
+    addBtn.addEventListener('click', add);
+    input.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); add(); } });
+  }
+
+  /* ---------------- Diary lists ---------------- */
+  function renderDiaryList(key, listId){
+    const container = document.getElementById(listId);
+    const entries = [...state[key]].sort((a,b) => (b.date||'').localeCompare(a.date||'') || (b.createdAt-a.createdAt));
+    container.innerHTML = entries.length ? entries.map(en => `
+      <div class="diary-entry" data-id="${en.id}">
+        <div class="diary-head">
+          <span class="diary-date">${escapeHtml(en.date || '未填日期')}</span>
+          <button class="btn-del-inline" title="删除">✕</button>
+        </div>
+        <div class="diary-text">${escapeHtml(en.text)}</div>
+      </div>`).join('') : '<p class="empty-hint">暂无记录,在上方添加第一条吧。</p>';
+  }
+  function initDiaryList(key, listId, dateId, textId, addBtnId){
+    renderDiaryList(key, listId);
+    document.getElementById(addBtnId).addEventListener('click', () => {
+      const dateEl = document.getElementById(dateId);
+      const textEl = document.getElementById(textId);
+      const text = textEl.value.trim();
+      if(!text) return;
+      state[key].push({ id: uid(), date: dateEl.value, text, createdAt: Date.now() });
+      textEl.value = '';
+      renderDiaryList(key, listId); saveState();
+    });
+    document.getElementById(listId).addEventListener('click', e => {
+      const btn = e.target.closest('.btn-del-inline'); if(!btn) return;
+      const id = btn.closest('.diary-entry').dataset.id;
+      state[key] = state[key].filter(en => en.id !== id);
+      renderDiaryList(key, listId); saveState();
+    });
+  }
+
+  /* ---------------- Competitor log ---------------- */
+  let editingCompetitorId = null;
+  const CP_FIELDS = ['cpDate','cpName','cpLocation','cpTrafficWeekday','cpTrafficWeekend','cpTrafficVacation','cpPrice','cpSpace','cpProfile','cpGood','cpImprove','cpAnalysis'];
+
+  function renderCompetitorLog(){
+    const container = document.getElementById('competitorLogList');
+    const entries = [...state.competitorLog].sort((a,b) => (b.date||'').localeCompare(a.date||''));
+    container.innerHTML = entries.length ? entries.map(en => `
+      <div class="cp-card" data-id="${en.id}">
+        <div class="cp-card-head">
+          <div><span class="cp-name">${escapeHtml(en.name || '未命名店铺')}</span><span class="cp-date">${escapeHtml(en.date || '')}</span></div>
+          <div class="cp-actions">
+            <button class="btn-edit-inline">编辑</button>
+            <button class="btn-del-inline">删除</button>
+          </div>
+        </div>
+        <div class="cp-location">📍 ${escapeHtml(en.location || '')}</div>
+        <div class="cp-grid">
+          <div><span class="cp-label">人流(工作日)</span>${escapeHtml(en.trafficWeekday) || '-'}</div>
+          <div><span class="cp-label">人流(周末)</span>${escapeHtml(en.trafficWeekend) || '-'}</div>
+          <div><span class="cp-label">人流(寒暑假)</span>${escapeHtml(en.trafficVacation) || '-'}</div>
+          <div><span class="cp-label">价格带</span>${escapeHtml(en.price) || '-'}</div>
+        </div>
+        ${en.space ? `<div class="cp-block"><span class="cp-label">空间设计</span><p>${escapeHtml(en.space)}</p></div>` : ''}
+        ${en.profile ? `<div class="cp-block"><span class="cp-label">客群画像</span><p>${escapeHtml(en.profile)}</p></div>` : ''}
+        ${en.good ? `<div class="cp-block good"><span class="cp-label">👍 好的地方</span><p>${escapeHtml(en.good)}</p></div>` : ''}
+        ${en.improve ? `<div class="cp-block improve"><span class="cp-label">🔧 可以改进</span><p>${escapeHtml(en.improve)}</p></div>` : ''}
+        ${en.analysis ? `<div class="cp-block"><span class="cp-label">💡 人流分析</span><p>${escapeHtml(en.analysis)}</p></div>` : ''}
+      </div>`).join('') : '<p class="empty-hint">暂无竞品记录,在上方表单添加第一条观察吧。</p>';
+  }
+
+  function getCompetitorFormValues(){
+    return {
+      date: document.getElementById('cpDate').value,
+      name: document.getElementById('cpName').value.trim(),
+      location: document.getElementById('cpLocation').value.trim(),
+      trafficWeekday: document.getElementById('cpTrafficWeekday').value.trim(),
+      trafficWeekend: document.getElementById('cpTrafficWeekend').value.trim(),
+      trafficVacation: document.getElementById('cpTrafficVacation').value.trim(),
+      price: document.getElementById('cpPrice').value.trim(),
+      space: document.getElementById('cpSpace').value.trim(),
+      profile: document.getElementById('cpProfile').value.trim(),
+      good: document.getElementById('cpGood').value.trim(),
+      improve: document.getElementById('cpImprove').value.trim(),
+      analysis: document.getElementById('cpAnalysis').value.trim(),
+    };
+  }
+  function clearCompetitorForm(){
+    CP_FIELDS.forEach(id => document.getElementById(id).value = '');
+    editingCompetitorId = null;
+    document.getElementById('cpSubmitBtn').textContent = '保存记录';
+    document.getElementById('cpCancelBtn').style.display = 'none';
+  }
+  function fillCompetitorForm(en){
+    document.getElementById('cpDate').value = en.date || '';
+    document.getElementById('cpName').value = en.name || '';
+    document.getElementById('cpLocation').value = en.location || '';
+    document.getElementById('cpTrafficWeekday').value = en.trafficWeekday || '';
+    document.getElementById('cpTrafficWeekend').value = en.trafficWeekend || '';
+    document.getElementById('cpTrafficVacation').value = en.trafficVacation || '';
+    document.getElementById('cpPrice').value = en.price || '';
+    document.getElementById('cpSpace').value = en.space || '';
+    document.getElementById('cpProfile').value = en.profile || '';
+    document.getElementById('cpGood').value = en.good || '';
+    document.getElementById('cpImprove').value = en.improve || '';
+    document.getElementById('cpAnalysis').value = en.analysis || '';
+    editingCompetitorId = en.id;
+    document.getElementById('cpSubmitBtn').textContent = '更新记录';
+    document.getElementById('cpCancelBtn').style.display = 'inline-block';
+  }
+  function initCompetitorLog(){
+    renderCompetitorLog();
+    document.getElementById('cpSubmitBtn').addEventListener('click', () => {
+      const vals = getCompetitorFormValues();
+      if(!vals.name && !vals.location){ alert('请至少填写店名或位置'); return; }
+      if(editingCompetitorId){
+        const idx = state.competitorLog.findIndex(e => e.id === editingCompetitorId);
+        if(idx > -1) state.competitorLog[idx] = Object.assign({}, state.competitorLog[idx], vals);
+      } else {
+        state.competitorLog.push(Object.assign({ id: uid() }, vals));
+      }
+      clearCompetitorForm();
+      renderCompetitorLog(); saveState();
+    });
+    document.getElementById('cpCancelBtn').addEventListener('click', clearCompetitorForm);
+    document.getElementById('competitorLogList').addEventListener('click', e => {
+      const card = e.target.closest('.cp-card'); if(!card) return;
+      const id = card.dataset.id;
+      if(e.target.closest('.btn-del-inline')){
+        if(confirm('确定删除这条竞品记录吗?')){
+          state.competitorLog = state.competitorLog.filter(en => en.id !== id);
+          renderCompetitorLog(); saveState();
+        }
+        return;
+      }
+      if(e.target.closest('.btn-edit-inline')){
+        const en = state.competitorLog.find(en => en.id === id);
+        if(en){
+          fillCompetitorForm(en);
+          card.closest('.acc-item').scrollIntoView({behavior:'smooth', block:'start'});
+        }
+      }
+    });
+  }
+
+  /* ---------------- Export / Import ---------------- */
+  function initExportImport(){
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const stamp = new Date().toISOString().slice(0,10);
+      a.href = url; a.download = `咖啡馆计划备份_${stamp}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    });
+    document.getElementById('importInput').addEventListener('change', e => {
+      const file = e.target.files[0]; if(!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try{
+          const parsed = JSON.parse(reader.result);
+          if(!confirm('导入将覆盖当前页面上的所有记录,确定继续吗?')) return;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.assign({}, defaultState(), parsed)));
+          location.reload();
+        }catch(err){
+          alert('文件格式有误,导入失败');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initAccordion();
+    initBudgetTop();
+    initNotes();
+    initRegionTable();
+    initBudgetTable();
+    initTodoList('checklist3', 'checklist-section3', 'checklist-section3-input', 'checklist-section3-add');
+    initTodoList('phase1', 'phase1-list', 'phase1-input', 'phase1-add');
+    initTodoList('phase2', 'phase2-list', 'phase2-input', 'phase2-add');
+    initTodoList('phase3', 'phase3-list', 'phase3-input', 'phase3-add');
+    initDiaryList('studyCoffee', 'studyCoffee-list', 'studyCoffee-date', 'studyCoffee-text', 'studyCoffee-add');
+    initDiaryList('studyScouting', 'studyScouting-list', 'studyScouting-date', 'studyScouting-text', 'studyScouting-add');
+    initDiaryList('studyLessons', 'studyLessons-list', 'studyLessons-date', 'studyLessons-text', 'studyLessons-add');
+    initCompetitorLog();
+    initExportImport();
+    saveState();
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Lona的网页定制工作室 · 服务介绍</title>
+<style>
+  :root{
+    --cream:#F7F1E4;
+    --cream-deep:#EFE3CC;
+    --paper:#FFFCF6;
+    --coffee-dark:#3F2A1D;
+    --coffee:#6F4E37;
+    --coffee-mid:#8B5E3C;
+    --coffee-light:#A9835B;
+    --accent:#C1743F;
+    --accent-soft:#F0DEC7;
+    --border:#DECDA9;
+    --shadow: 0 4px 18px rgba(63,42,29,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--cream);
+    background-image:
+      radial-gradient(circle at 10% 0%, rgba(193,116,63,0.06), transparent 40%),
+      radial-gradient(circle at 90% 10%, rgba(111,78,55,0.06), transparent 40%);
+    color:var(--coffee-dark);
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{
+    font-family:"Songti SC","STSong","SimSun",serif;
+    margin:0 0 6px;
+    color:var(--coffee-dark);
+  }
+  a{color:var(--accent);}
+
+  /* ---------- Header ---------- */
+  header.top{
+    background:linear-gradient(135deg,var(--coffee) 0%, var(--coffee-dark) 100%);
+    color:var(--cream);
+    padding:28px 16px 20px;
+    box-shadow:var(--shadow);
+  }
+  .top-inner{max-width:900px;margin:0 auto;}
+  header.top h1{color:var(--cream);font-size:1.7rem;letter-spacing:1px;}
+  header.top .subtitle{margin:2px 0 16px;color:var(--accent-soft);font-size:0.95rem;}
+  .meta-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;}
+  .top-actions{display:flex;flex-wrap:wrap;gap:8px;}
+  .btn-ghost{
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.35);
+    color:var(--cream);
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:0.8rem;
+    cursor:pointer;
+    transition:background .2s;
+  }
+  .btn-ghost:hover{background:rgba(255,255,255,0.2);}
+
+  /* ---------- Container / Accordion ---------- */
+  .container{max-width:900px;margin:24px auto;padding:0 16px 40px;}
+  .acc-item{
+    background:var(--paper);
+    border:1px solid var(--border);
+    border-radius:16px;
+    margin-bottom:14px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .acc-header{
+    width:100%;
+    display:flex;align-items:center;gap:12px;
+    background:transparent;
+    border:none;
+    padding:16px 18px;
+    cursor:pointer;
+    text-align:left;
+    font-size:1rem;
+  }
+  .acc-num{
+    font-family:"Songti SC","STSong",serif;
+    color:var(--accent);
+    font-weight:700;
+    font-size:0.9rem;
+    background:var(--accent-soft);
+    border-radius:50%;
+    width:30px;height:30px;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .acc-title{flex:1;font-size:1.08rem;font-weight:700;color:var(--coffee-dark);}
+  .acc-arrow{color:var(--coffee-light);transition:transform .3s ease;}
+  .acc-item.open .acc-arrow{transform:rotate(180deg);}
+  .acc-item.open .acc-header{border-bottom:1px solid var(--border);}
+  .acc-content{
+    display:grid;
+    grid-template-rows:0fr;
+    transition:grid-template-rows .32s ease;
+  }
+  .acc-item.open .acc-content{grid-template-rows:1fr;}
+  .acc-body{overflow:hidden;min-height:0;padding:0 18px 18px;}
+
+  /* ---------- Guide / hint cards ---------- */
+  .guide-card{
+    background:var(--cream-deep);
+    border-left:4px solid var(--accent);
+    border-radius:10px;
+    padding:14px 16px;
+    margin:14px 0;
+  }
+  .guide-card h3{font-size:0.95rem;color:var(--coffee);margin-bottom:8px;}
+  .guide-list{margin:0;padding-left:1.1em;font-size:0.9rem;color:var(--coffee-dark);}
+  .guide-list li{margin-bottom:6px;}
+  .hint-box{
+    font-size:0.85rem;
+    color:var(--coffee-mid);
+    background:repeating-linear-gradient(135deg, rgba(193,116,63,0.05), rgba(193,116,63,0.05) 6px, transparent 6px, transparent 12px);
+    border:1px dashed var(--coffee-light);
+    border-radius:10px;
+    padding:10px 14px;
+    margin:10px 0;
+  }
+
+  /* ---------- Service type grid ---------- */
+  .service-grid{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0;
+  }
+  .service-card{
+    background:var(--cream-deep);border-radius:10px;
+    padding:12px 14px;font-size:0.9rem;color:var(--coffee-dark);
+    display:flex;align-items:center;gap:8px;
+  }
+  .service-card .ico{font-size:1.1rem;flex-shrink:0;}
+
+  /* ---------- Pricing cards ---------- */
+  .price-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0;
+  }
+  .price-card{
+    background:var(--paper);border:1px solid var(--border);border-radius:14px;
+    padding:18px 14px;text-align:center;position:relative;
+    box-shadow:var(--shadow);
+  }
+  .price-card.featured{border:2px solid var(--accent);}
+  .price-badge{
+    position:absolute;top:-11px;left:50%;transform:translateX(-50%);
+    background:var(--accent);color:var(--cream);
+    font-size:0.7rem;font-weight:700;padding:3px 12px;border-radius:12px;
+    white-space:nowrap;
+  }
+  .price-tier{font-size:0.95rem;font-weight:700;color:var(--coffee);margin-bottom:6px;}
+  .price-value{font-size:1.6rem;font-weight:700;color:var(--coffee-dark);margin-bottom:10px;}
+  .price-value small{font-size:0.85rem;font-weight:400;color:var(--coffee-light);}
+  .price-desc{font-size:0.85rem;color:var(--coffee-mid);}
+
+  /* ---------- Work showcase ---------- */
+  .work-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:14px 0;}
+  .work-card{
+    background:var(--paper);border:1px solid var(--border);border-radius:12px;
+    overflow:hidden;
+  }
+  .work-thumb{
+    height:110px;display:flex;align-items:center;justify-content:center;
+    background:var(--cream-deep);color:var(--coffee-light);font-size:0.82rem;text-align:center;
+  }
+  .work-info{padding:10px 12px;}
+  .work-info .w-title{font-size:0.9rem;font-weight:700;color:var(--coffee-dark);margin-bottom:2px;}
+  .work-info .w-desc{font-size:0.8rem;color:var(--coffee-mid);}
+
+  /* ---------- Steps ---------- */
+  .steps{list-style:none;margin:14px 0;padding:0;counter-reset:step;}
+  .step{
+    display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--border);
+  }
+  .step:last-child{border-bottom:none;}
+  .step-num{
+    counter-increment:step;
+    background:var(--accent-soft);color:var(--accent);
+    font-weight:700;font-size:0.85rem;
+    width:26px;height:26px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .step-num::before{content:counter(step);}
+  .step-body .step-title{font-weight:700;font-size:0.92rem;color:var(--coffee-dark);}
+  .step-body .step-desc{font-size:0.85rem;color:var(--coffee-mid);margin-top:2px;}
+
+  /* ---------- Contact ---------- */
+  .contact-section{max-width:900px;margin:0 auto 24px;padding:0 16px;}
+  .contact-section h2{font-size:1.15rem;text-align:center;margin-bottom:14px;}
+  .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .contact-card{
+    background:var(--paper);border:1px solid var(--border);border-radius:14px;
+    padding:16px;box-shadow:var(--shadow);text-align:center;
+  }
+  .contact-card .c-label{font-size:0.85rem;color:var(--coffee);font-weight:700;margin-bottom:8px;display:block;}
+  .contact-placeholder{
+    font-size:0.88rem;color:var(--coffee-light);font-style:italic;
+    border:1px dashed var(--coffee-light);border-radius:8px;
+    padding:10px;background:var(--cream-deep);
+  }
+
+  /* ---------- Footer ---------- */
+  .site-footer{
+    max-width:900px;margin:0 auto;padding:0 16px 40px;
+    color:var(--coffee-light);font-size:0.78rem;text-align:center;
+  }
+
+  @media (max-width:640px){
+    header.top h1{font-size:1.4rem;}
+    .acc-title{font-size:1rem;}
+    .service-grid{grid-template-columns:1fr;}
+    .price-grid{grid-template-columns:1fr;}
+    .work-grid{grid-template-columns:1fr;}
+    .contact-grid{grid-template-columns:1fr;}
+  }
+
+  @media print{
+    header.top .top-actions{display:none !important;}
+    .acc-content{grid-template-rows:1fr !important;}
+    .acc-item{box-shadow:none;border:1px solid #ccc;}
+    body{background:#fff;}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <h1>🖥 Lona的网页定制工作室</h1>
+    <p class="subtitle">使用 AI 技术快速定制各类展示网页 · 30 分钟交付</p>
+    <div class="meta-row">
+      <div class="top-actions">
+        <button id="expandAllBtn" class="btn-ghost">展开全部</button>
+        <button id="collapseAllBtn" class="btn-ghost">收起全部</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- 1 服务介绍 -->
+  <section class="acc-item open" data-id="section1">
+    <button class="acc-header"><span class="acc-num">01</span><span class="acc-title">服务介绍</span><span class="acc-arrow">▾</span></button>
+    <div class="acc-content"><div class="acc-body">
+      <div class="guide-card">
+        <h3>Lona的网页定制工作室</h3>
+        <p style="margin:0 0 10px;font-size:0.92rem;">使用 AI 技术快速定制各类展示网页,把你的想法、作品或生意在 30 分钟内变成一个可以直接分享出去的网页。</p>
+        <ul class="guide-list">
+          <li><strong>速度快</strong>:30 分钟交付,当天下单当天拿到成品。</li>
+          <li><strong>价格实惠</strong>:低门槛价格,适合个人展示、小生意、临时活动等轻量需求。</li>
+          <li><strong>支持定制</strong>:内容、配色、板块结构均可按需调整,不是模板拼接。</li>
+        </ul>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 2 服务类型 -->
+  <section class="acc-item" data-id="section2">
+    <button class="acc-header"><span class="acc-num">02</span><span class="acc-title">服务类型</span><span class="acc-arrow">▾</span></button>
+    <div class="acc-content"><div class="acc-body">
+      <div class="service-grid">
+        <div class="service-card"><span class="ico">✍️</span>个人博客 / 主页</div>
+        <div class="service-card"><span class="ico">🎨</span>作品集展示</div>
+        <div class="service-card"><span class="ico">💼</span>商业计划 / 创业想法记录</div>
+        <div class="service-card"><span class="ico">📔</span>个人记录站(读书笔记、旅行日志等)</div>
+        <div class="service-card"><span class="ico">☕</span>小型商业展示(咖啡馆、工作室、小店)</div>
+        <div class="service-card"><span class="ico">🏠</span>租房 / 房源展示页</div>
+        <div class="service-card"><span class="ico">📄</span>简历 / 求职页</div>
+        <div class="service-card"><span class="ico">💌</span>活动 / 婚礼邀请页</div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 3 定价方案 -->
+  <section class="acc-item" data-id="section3">
+    <button class="acc-header"><span class="acc-num">03</span><span class="acc-title">定价方案</span><span class="acc-arrow">▾</span></button>
+    <div class="acc-content"><div class="acc-body">
+      <div class="price-grid">
+        <div class="price-card">
+          <div class="price-tier">基础档</div>
+          <div class="price-value">¥30</div>
+          <div class="price-desc">单页展示<br>3-5 个板块<br>响应式适配</div>
+        </div>
+        <div class="price-card featured">
+          <span class="price-badge">最受欢迎</span>
+          <div class="price-tier">进阶档</div>
+          <div class="price-value">¥80</div>
+          <div class="price-desc">多板块结构<br>动画效果<br>可编辑内容</div>
+        </div>
+        <div class="price-card">
+          <div class="price-tier">定制档</div>
+          <div class="price-value">面议</div>
+          <div class="price-desc">按需求复杂度<br>单独报价</div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 4 作品展示 -->
+  <section class="acc-item" data-id="section4">
+    <button class="acc-header"><span class="acc-num">04</span><span class="acc-title">作品展示</span><span class="acc-arrow">▾</span></button>
+    <div class="acc-content"><div class="acc-body">
+      <div class="work-grid">
+        <div class="work-card">
+          <div class="work-thumb">📷 作品截图待补充</div>
+          <div class="work-info">
+            <div class="w-title">案例位 · 待上架</div>
+            <div class="w-desc">完成订单后在此补充截图和简短说明。</div>
+          </div>
+        </div>
+        <div class="work-card">
+          <div class="work-thumb">📷 作品截图待补充</div>
+          <div class="work-info">
+            <div class="w-title">案例位 · 待上架</div>
+            <div class="w-desc">完成订单后在此补充截图和简短说明。</div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 5 下单流程 -->
+  <section class="acc-item" data-id="section5">
+    <button class="acc-header"><span class="acc-num">05</span><span class="acc-title">下单流程</span><span class="acc-arrow">▾</span></button>
+    <div class="acc-content"><div class="acc-body">
+      <ul class="steps">
+        <li class="step">
+          <span class="step-num"></span>
+          <div class="step-body"><div class="step-title">客户描述需求</div><div class="step-desc">说明网页用途、想要的板块和参考风格。</div></div>
+        </li>
+        <li class="step">
+          <span class="step-num"></span>
+          <div class="step-body"><div class="step-title">确认方案和报价</div><div class="step-desc">根据需求复杂度对应基础 / 进阶 / 定制档报价。</div></div>
+        </li>
+        <li class="step">
+          <span class="step-num"></span>
+          <div class="step-body"><div class="step-title">制作交付</div><div class="step-desc">30 分钟内完成初稿,包含 2 次免费修改。</div></div>
+        </li>
+        <li class="step">
+          <span class="step-num"></span>
+          <div class="step-body"><div class="step-title">交付文件包</div><div class="step-desc">提供完整 HTML + CSS + JS 文件,客户可自行使用或托管。</div></div>
+        </li>
+      </ul>
+    </div></div>
+  </section>
+
+  <!-- 6 注意事项 -->
+  <section class="acc-item" data-id="section6">
+    <button class="acc-header"><span class="acc-num">06</span><span class="acc-title">注意事项</span><span class="acc-arrow">▾</span></button>
+    <div class="acc-content"><div class="acc-body">
+      <div class="hint-box">购买前请知悉以下说明:</div>
+      <ul class="guide-list">
+        <li>网页为<strong>纯前端静态页</strong>,不含后端和数据库功能。</li>
+        <li>包含 <strong>2 次免费修改</strong>,超出部分另计费用。</li>
+        <li>图片素材由客户提供,或协助从免费图库选取。</li>
+        <li>网页托管需客户自行处理(可指导使用 <strong>GitHub Pages</strong> 免费托管)。</li>
+        <li><strong>不接受</strong>违法违规内容的网页制作。</li>
+      </ul>
+    </div></div>
+  </section>
+
+</main>
+
+<section class="contact-section">
+  <h2>📮 联系方式</h2>
+  <div class="contact-grid">
+    <div class="contact-card">
+      <span class="c-label">🐟 闲鱼店铺链接</span>
+      <div class="contact-placeholder">（待填写:闲鱼店铺/商品链接)</div>
+    </div>
+    <div class="contact-card">
+      <span class="c-label">📕 小红书号</span>
+      <div class="contact-placeholder">(待填写:小红书号)</div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <p>本页面由 AI 技术定制制作 · 欢迎咨询下单</p>
+</footer>
+
+<script>
+(function(){
+  document.querySelectorAll('.acc-header').forEach(header => {
+    header.addEventListener('click', () => {
+      header.closest('.acc-item').classList.toggle('open');
+    });
+  });
+  document.getElementById('expandAllBtn').addEventListener('click', () => {
+    document.querySelectorAll('.acc-item').forEach(item => item.classList.add('open'));
+  });
+  document.getElementById('collapseAllBtn').addEventListener('click', () => {
+    document.querySelectorAll('.acc-item').forEach(item => item.classList.remove('open'));
+  });
+})();
+</script>
+</body>
+</html>
